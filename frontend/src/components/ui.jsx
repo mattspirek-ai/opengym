@@ -15,6 +15,7 @@
 
 import { useRef, useState, useEffect, useCallback, forwardRef } from 'react'
 import Icon from './Icon.jsx'
+import { t } from '../lib/i18n.js'
 
 /* ============================ text ============================ */
 
@@ -66,7 +67,7 @@ export function SearchField({ value, onChange, onClear, ...rest }) {
       <Icon name="magnifier" className="lead" />
       <input className="field" value={value} onChange={onChange} {...rest} />
       {!!value && (
-        <button className="clear" onClick={onClear} aria-label="Clear">
+        <button className="clear" onClick={onClear} aria-label={t('Clear')}>
           <Icon name="xmark" />
         </button>
       )}
@@ -117,14 +118,17 @@ export function Segmented({ options, value, onChange, className = '' }) {
 
 export function Stepper({ value, step = 1, onChange, decimal = true, className = '', label, unit }) {
   const set = v => onChange(Math.max(0, Math.round((v || 0) * 100) / 100))
+  // A screen reader hearing "Decrease" alone can't tell which field it steps; naming it after
+  // the control's own label (and translating it) makes each stepper self-describing.
+  const name = label || unit
   const inner = (
     <div className={'stp ' + className}>
-      <button onClick={() => set((+value || 0) - step)} aria-label="Decrease"><Icon name="minus" /></button>
+      <button onClick={() => set((+value || 0) - step)} aria-label={name ? t('Decrease {0}', name) : t('Decrease')}><Icon name="minus" /></button>
       <span className="val">
-        <NumberField value={value} decimal={decimal} onChange={onChange} />
+        <NumberField value={value} decimal={decimal} onChange={onChange} aria-label={name || undefined} />
         {unit && <i>{unit}</i>}
       </span>
-      <button onClick={() => set((+value || 0) + step)} aria-label="Increase"><Icon name="plus" /></button>
+      <button onClick={() => set((+value || 0) + step)} aria-label={name ? t('Increase {0}', name) : t('Increase')}><Icon name="plus" /></button>
     </div>
   )
   if (!label) return inner
@@ -196,11 +200,12 @@ export function Slider({ value, min = 0, max = 100, step = 1, onChange, classNam
 
 /* ============================ checkbox ============================ */
 
-export function Check({ checked, onChange, className = '', size }) {
+export function Check({ checked, onChange, className = '', size, label }) {
   return (
     <button
       role="checkbox"
       aria-checked={!!checked}
+      aria-label={label || undefined}
       className={'chk' + (checked ? ' on' : '') + ' ' + className}
       style={size ? { width: size, height: size } : null}
       onClick={() => onChange(!checked)}

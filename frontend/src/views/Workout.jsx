@@ -99,15 +99,18 @@ function ExerciseBlock({ entryIdx, compact, onToggle, onField, onAddSet, onRemov
   }
   // Uses the shared stepper markup so a set row picks up the same control styling
   // as every other +/- field in the app.
-  const cell = (s, i, col, cls) => (
-    <div className={'stp ' + cls}>
-      <button aria-label="Decrease" onClick={() => bump(s, i, col, -1)}><Icon name="minus" /></button>
+  // Each stepper is named after its column and set so a screen reader down a column hears
+  // "Decrease Weight (kg), set 2", not four identical "Decrease"s with no idea which field.
+  const cell = (s, i, col, cls) => {
+    const fld = t('{0}, set {1}', col.hd, i + 1)
+    return <div className={'stp ' + cls}>
+      <button aria-label={t('Decrease {0}', fld)} onClick={() => bump(s, i, col, -1)}><Icon name="minus" /></button>
       {/* a typed effort is capped — there is no RPE 12, and 12 reps in reserve is a warm-up */}
-      <span className="val"><NumberField decimal={col.dec} nullable={col.opt} value={s[col.f] ?? ''}
+      <span className="val"><NumberField decimal={col.dec} nullable={col.opt} value={s[col.f] ?? ''} aria-label={fld}
         onChange={v => onField(i, col.f, col.eff ? capEffort(col.eff, v) : v)} /></span>
-      <button aria-label="Increase" onClick={() => bump(s, i, col, 1)}><Icon name="plus" /></button>
+      <button aria-label={t('Increase {0}', fld)} onClick={() => bump(s, i, col, 1)}><Icon name="plus" /></button>
     </div>
-  )
+  }
   return <>
     <Media ex={ex} key={entry.id} compact={compact} minimizable />
     <div className="row between" style={{ marginBottom: 6 }}>
@@ -140,7 +143,7 @@ function ExerciseBlock({ entryIdx, compact, onToggle, onField, onAddSet, onRemov
             set off itself. The checkbox stays for anyone who timed it on their own watch. */}
         {timed && <button className="setgo" aria-label={t('Start set')} disabled={s.done || !!working}
           onClick={() => onStartTimed(i)}><Icon name="play" /></button>}
-        <Check checked={s.done} onChange={() => onToggle(i)} />
+        <Check checked={s.done} onChange={() => onToggle(i)} label={t('Set {0} done', i + 1)} />
       </div>)}
       <div style={{ height: 8 }} />
       <div className="row">

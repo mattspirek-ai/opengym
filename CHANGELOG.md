@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### The workout screen reads correctly with a screen reader
+
+The controls you touch mid-set were built from scratch for one visual language, but a few
+carried labels that only made sense with your eyes on them. Every stepper, checkbox and timer
+control in a running workout now says what it is out loud.
+
+- **Set steppers name their field and set.** A screen reader moving down a row used to hear
+  "Decrease, Increase, Decrease…" with no idea which was weight, reps or effort — now it's
+  "Decrease Weight (kg), set 2", and the number itself is labelled the same way.
+- **The "set done" checkbox says which set** ("Set 3 done") instead of an anonymous checkbox.
+- **The rest timer's ±15 buttons are distinct.** Both read "15s" on screen, told apart only by
+  an icon; they're now "Add 15 seconds" and "Subtract 15 seconds", and the timer bar announces
+  itself as a timer with its decorative fill hidden from assistive tech.
+- **Icon-only navigation buttons are labelled and translated** — previous/next week and month,
+  reorder-exercise arrows — so they read in your language rather than as unlabelled buttons.
+
+The new labels fall back to English until translated, and nothing about the visual UI changes.
+
 ### Plateaus, before you walk into the gym
 
 The progression engine has always stalled and deloaded a lift once you'd missed its target

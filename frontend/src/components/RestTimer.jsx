@@ -24,11 +24,11 @@ export default function RestTimer() {
   const pct = (on.left / on.total) * 100
 
   if (work) return (
-    <div id="timer" className="working">
+    <div id="timer" className="working" role="timer" aria-label={t('Work timer')}>
       <div className="t">{clock(work.left)}</div>
       <div className="grow">
         {work.label && <div className="lbl">{work.label}</div>}
-        <div className="bar"><i style={{ width: pct + '%' }} /></div>
+        <div className="bar" aria-hidden="true"><i style={{ width: pct + '%' }} /></div>
       </div>
       <Button size="sm" onClick={stopWork}>{t('Cancel')}</Button>
       <Button size="sm" variant="primary" icon="check" onClick={finishWorkEarly}>{t('Done')}</Button>
@@ -39,14 +39,16 @@ export default function RestTimer() {
   // read at a glance, controls get their own row. −15 and +15 sit together in number-line
   // order; Skip is pushed to the far edge, away from the button you tap to buy more time.
   return (
-    <div id="timer" className="rest">
+    <div id="timer" className="rest" role="timer" aria-label={t('Rest timer')}>
       <div className="head">
         <div className="t">{clock(timer.left)}</div>
-        <div className="bar"><i style={{ width: pct + '%' }} /></div>
+        <div className="bar" aria-hidden="true"><i style={{ width: pct + '%' }} /></div>
       </div>
       <div className="acts">
-        <Button size="sm" icon="minus" onClick={() => addRest(-15)}>15s</Button>
-        <Button size="sm" icon="plus" onClick={() => addRest(15)}>15s</Button>
+        {/* both buttons read "15s" visually — the icon alone distinguishes them, so a screen
+            reader needs the direction spelled out. */}
+        <Button size="sm" icon="minus" aria-label={t('Subtract 15 seconds')} onClick={() => addRest(-15)}>15s</Button>
+        <Button size="sm" icon="plus" aria-label={t('Add 15 seconds')} onClick={() => addRest(15)}>15s</Button>
         <Button size="sm" variant="primary" className="skip" onClick={stopRest}>{t('Skip')}</Button>
       </div>
     </div>
