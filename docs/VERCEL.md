@@ -70,8 +70,8 @@ Vercel → project → **Settings → Environment Variables**. Add each of these
 | `VAPID_PRIVATE_KEY` | *(generated)* |
 | `VAPID_SUBJECT` | `mailto:you@example.com` (any contact URL) |
 | `CRON_SECRET` | *(generated — protects the cron endpoint)* |
-| `RP_ID` | your production host, e.g. `opengym.vercel.app` (hostname only, no `https://`) |
-| `ORIGIN` | the full URL, e.g. `https://opengym.vercel.app` |
+| `RP_ID` | `opengym-spi-ai.vercel.app` (hostname only, no `https://`) |
+| `ORIGIN` | `https://opengym-spi-ai.vercel.app` |
 | `RP_NAME` | `openGym` |
 | `ADMIN_UIDS` | *(optional)* comma-separated user ids that get the admin dashboard |
 | `INVITE_ONLY` | *(optional)* `1` to require an invite code to sign up |
