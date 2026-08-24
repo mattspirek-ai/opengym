@@ -51,6 +51,17 @@ const stateFile = uid => path.join(DATA, 'state-' + uid.replace(/[^a-zA-Z0-9_-]/
 function readState(uid) {
   try { return JSON.parse(fs.readFileSync(stateFile(uid), 'utf8')); } catch { return null; }
 }
+// A pushed state overwrites a profile's entire history, so a corrupt or non-openGym payload
+// must not be stored. This isn't validation of every field — the client owns the schema — just
+// a shape guard: an object whose log-shaped collections, when present, are arrays. The body
+// size is already capped at MAX_BODY.
+function validState(s) {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return false;
+  for (const k of ['workouts', 'bodyweight', 'routines', 'customEx']) {
+    if (s[k] !== undefined && !Array.isArray(s[k])) return false;
+  }
+  return true;
+}
 
 /* ---------- push notifications (Web Push / VAPID) ---------- */
 const vapidFile = path.join(DATA, 'vapid.json');
@@ -385,7 +396,7 @@ const routes = {
     const user = readSession(req);
     if (!user) return json(res, 401, { error: 'not signed in' });
     const body = await readBody(req);
-    if (!body.state || typeof body.state !== 'object') return json(res, 400, { error: 'state required' });
+    if (!validState(body.state)) return json(res, 400, { error: 'invalid state' });
     delete body.state.active;              // in-progress workouts stay device-local
     atomicWrite(stateFile(user.id), JSON.stringify(body.state));
     json(res, 200, { ok: true, ts: body.state._ts || null });

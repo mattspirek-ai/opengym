@@ -4,6 +4,7 @@ import { localTZ } from '../lib/format.js'
 import { registerCustom } from '../lib/exercises.js'
 import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
 import { MOBILE, nativeLoad, nativeSave, syncReminder } from '../lib/mobile.js'
+import { mergeStates } from '../lib/merge.js'
 
 const KEY = 'gym_state_v1'
 export const DEF = {
@@ -112,12 +113,19 @@ export const useStore = create((set, get) => {
         const { state } = await api('/api/data')
         const S = get().S
         const dirty = localStorage.getItem('gym_dirty') === '1'
-        if (state && (!hasData(S) || ((state._ts || 0) >= (S._ts || 0) && !dirty))) {
-          const active = S.active
-          const next = Object.assign(clone(DEF), state)
-          if (active) next.active = active
-          persist(next, false)
-        } else if (hasData(S)) { await get().pushState() }
+        // Nothing on the server yet: seed it from this device if we have anything to seed.
+        if (!state) { if (hasData(S)) await get().pushState(); return }
+        // Merge rather than adopt-or-overwrite: unions the append-only logs (workouts,
+        // weigh-ins) so a record on either side is never dropped, and lets the newer document
+        // win the single-writer fields. See lib/merge.js.
+        const merged = mergeStates(S, state)
+        if (S.active) merged.active = S.active   // an in-progress session stays device-local
+        persist(Object.assign(clone(DEF), merged), false)
+        // Push back up when this device carried anything the server didn't have — a newer
+        // setting, or a workout/weigh-in the union pulled in — so the other devices converge.
+        const grew = (merged.workouts || []).length > (state.workouts || []).length
+          || (merged.bodyweight || []).length > (state.bodyweight || []).length
+        if (dirty || (S._ts || 0) > (state._ts || 0) || grew) await get().pushState()
       } catch (e) { /* offline — keep local */ }
     },
 
