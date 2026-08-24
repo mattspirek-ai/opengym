@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Plateaus, before you walk into the gym
+
+The progression engine has always stalled and deloaded a lift once you'd missed its target
+enough times — but only ever one lift at a time, in that exercise's next session. Stats now
+reads the whole plan ahead of time.
+
+- **A "Needs attention" card** lists every exercise whose progress has stalled: two or more
+  sessions of missed reps flags it as stalling, and once the misses reach the policy's deload
+  threshold it's marked for a deload — the program backing off on its own. A clean session
+  clears it.
+- **It says the same thing the workout will.** Each row carries the engine's own recommendation,
+  computed from the same honest session-reading, so what you see here and what the next session
+  prescribes can never disagree. Tap a row to jump to that exercise's progress curve.
+- A lift that's simply progressing, or a bodyweight movement that has outgrown its rep ceiling
+  (a success, not a stall), never appears.
+
 ### Sync stops losing history across devices
 
 Two devices used to fight over the whole profile: sync compared a single timestamp on the

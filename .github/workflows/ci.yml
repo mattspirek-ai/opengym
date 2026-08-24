@@ -32,6 +32,9 @@ jobs:
       - name: Test
         working-directory: frontend
         run: npm test
+      - name: Locale key parity
+        working-directory: frontend
+        run: node scripts/check-locales.mjs
       - name: Build
         working-directory: frontend
         run: npm run build
