@@ -590,6 +590,19 @@ h4.sec{
 .progline.warn{color:var(--yellow)}
 .progline svg{flex:none;margin-top:2px}
 
+/* plateau / "needs attention" rows (Stats) — reuse the progline colour cue per severity */
+.plateau-row{
+  display:flex;align-items:flex-start;gap:10px;width:100%;
+  padding:11px 2px;background:none;border:0;border-bottom:var(--hair) solid var(--sep);
+  text-align:left;color:inherit;cursor:pointer;font:inherit;
+}
+.plateau-row:last-child{border-bottom:0}
+.plateau-row:active{opacity:.6}
+.plateau-row .progline svg{margin-top:1px}
+.pl-body{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.pl-name{font-weight:600}
+.pl-since{flex:none;white-space:nowrap;margin-top:1px}
+
 /* start a timed set (issue #16) — sits where you'd otherwise reach for the checkbox */
 .setrow .setgo{
   width:30px;height:30px;border-radius:50%;flex:none;

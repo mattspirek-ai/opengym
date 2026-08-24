@@ -12,6 +12,7 @@ import Icon from '../components/Icon.jsx'
 import BodyMap, { BodyMapLegend } from '../components/BodyMap.jsx'
 import { loadOfWorkouts, rankOf, MUSCLE_NAME } from '../lib/muscles.js'
 import { e1rmSeries, best1RM } from '../lib/onerm.js'
+import { plateaus } from '../lib/plateau.js'
 import {
   hasEffort, displayScale, scaleName, toScale, avgRir, effortSummary, effortWeeks,
   effortHistogram, isHardSet, HARD_RIR
@@ -129,6 +130,37 @@ function EffortCard({ S }) {
   </div>
 }
 
+// Exercises whose progression has stalled, surfaced across the whole plan (lib/plateau.js) so a
+// plateau is visible here rather than only when you open that one lift's next workout. Each row
+// carries the engine's own recommendation, so it reads exactly like the workout screen will.
+// Tapping a row selects that exercise in the progress chart below.
+function PlateauCard({ S, onPick }) {
+  const stalled = plateaus(S)
+  if (!stalled.length) return null
+  return <div className="card">
+    <h2>{t('Needs attention')} <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}>· {t('progress has stalled')}</span></h2>
+    <div className="list" style={{ gap: 0 }}>
+      {stalled.map(p => {
+        const ex = EXIDX[p.exId]
+        if (!ex) return null
+        return <button key={p.exId} className="plateau-row" onClick={() => onPick(p.exId)}>
+          <span className={'progline' + (p.severity === 'deload' ? ' warn' : '')} style={{ margin: 0 }}>
+            <Icon name={p.severity === 'deload' ? 'arrowDown' : 'lightbulb'} />
+          </span>
+          <span className="pl-body">
+            <span className="pl-name">{ex.n}</span>
+            <span className="small muted">{t(...p.why)}</span>
+          </span>
+          <span className="small dim pl-since">{p.severity === 'deload' ? t('deload') : t('{0} sessions', p.stalls)}</span>
+        </button>
+      })}
+    </div>
+    <div className="small dim" style={{ marginTop: 8 }}>
+      {t('An exercise appears here after missing its target for two or more sessions running. A clean session clears it.')}
+    </div>
+  </div>
+}
+
 // Stats = the analytics hub: all charts, progress and history live here.
 export default function Stats() {
   const nav = useNavigate()
@@ -204,6 +236,8 @@ export default function Stats() {
       <div className="tile"><div className="l"><Icon name="flame" />{t('Week streak')}</div><div className="v">{streakWeeks(S)}</div></div>
       <div className="tile"><div className="l"><Icon name="scale" />{t('Weight 30d')}</div><div className="v" style={{ fontSize: 22, color: bwDelta30 === null ? 'inherit' : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>{bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30) + ' ' + S.unit}</div></div>
     </div>
+
+    {S.workouts.length > 0 && <PlateauCard S={S} onPick={id => setExId(id)} />}
 
     <div className="card">
       <h2>{t('Activity — last 12 months')} <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}>· {t('by time trained')}</span></h2>
