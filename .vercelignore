@@ -1,0 +1,19 @@
+# Self-hosted / Docker path — not used by the Vercel deployment, kept in git.
+api/server.js
+api/Dockerfile
+api/package.json
+api/package-lock.json
+Dockerfile
+docker-compose.yml
+nginx.conf
+render.yaml
+web/
+data/
+
+# Heavy assets and docs not needed to build/run on Vercel (media loads from a CDN).
+media/
+website/
+assets/
+frontend/android/
+frontend/ios/
+frontend/resources/

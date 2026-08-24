@@ -1,0 +1,16 @@
+{
+  "name": "opengym-vercel",
+  "version": "1.2.4",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "description": "Vercel serverless backend for openGym (Supabase-backed). The self-hosted Docker path (api/server.js) is unchanged.",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^13.1.1",
+    "@supabase/supabase-js": "^2.45.4",
+    "web-push": "^3.6.7"
+  }
+}
