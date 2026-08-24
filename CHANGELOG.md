@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Sync stops losing history across devices
+
+Two devices used to fight over the whole profile: sync compared a single timestamp on the
+entire document and the "older" side was discarded wholesale. Edit a routine on your laptop,
+log a workout on your phone before it synced, and whichever reached the server second overwrote
+the other — the just-logged workout could simply vanish.
+
+- **Workouts and weigh-ins now merge instead of overwrite.** They're append-only history, so
+  sync unions them by workout and by day: a set logged on one device survives a sync from
+  another even when the other device's copy is "newer". Settings, routines and the weekly plan —
+  the things you edit deliberately on one device — still follow the most recent change.
+- **The server rejects a corrupt push** rather than storing it. A malformed payload can no
+  longer overwrite a profile's history with junk.
+- Covered by tests, and the whole suite plus a production build now run in CI on every change.
+
 ## v1.2.4 — 2026-08-01
 
 The effort ratings you have been recording since v1.2.3 now answer questions, and bodyweight
